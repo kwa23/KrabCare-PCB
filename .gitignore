@@ -9,8 +9,6 @@ _autosave-*
 *.lck
 ~*
 
-# Riwayat editor
 .history/
 
-# Laporan yang bisa dibuat ulang (opsional)
 ERC.rpt
