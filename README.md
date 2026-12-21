@@ -60,12 +60,24 @@ Sensor yang dipakai pada node master:
 
 Ukuran papan sekitar 96,8 x 89,2 mm.
 
-## Versi
+## Versi dan Tampilan PCB
 
 | Versi | Status | Catatan |
 |---|---|---|
-| [v2.3.0](v2.3.0) | Tidak dirakit | Desain ulang setelah masalah pada jalur I2C dan pembacaan pH |
-| [v2.3.1](v2.3.1) | **Dirakit dan terverifikasi** | Jalur I2C ADS1115 dan LCD dicabangkan dari satu pasang kanal level shifter (LV/HV 1 dan 2) |
+| [v2.3.0](KrabCareMS%20v2.3.0) | Tidak dirakit | Desain ulang setelah masalah pada jalur I2C dan pembacaan pH |
+| [v2.3.1](KrabCareMS%20v2.3.1) | **Dirakit dan terverifikasi** | Jalur I2C ADS1115 dan LCD dicabangkan dari satu pasang kanal level shifter (LV/HV 1 dan 2) |
+
+### v2.3.1 (Dirakit dan terverifikasi)
+
+| Tampak Depan | Tampak Belakang |
+| :---: | :---: |
+| ![KrabCareMS v2.3.1 Depan](assets/v2.3.1-front.png) | ![KrabCareMS v2.3.1 Belakang](assets/v2.3.1-back.png) |
+
+### v2.3.0 (Tidak dirakit)
+
+| Tampak Depan | Tampak Belakang |
+| :---: | :---: |
+| ![KrabCareMS v2.3.0 Depan](assets/v2.3.0-front.png) | ![KrabCareMS v2.3.0 Belakang](assets/v2.3.0-back.png) |
 
 ### Masalah yang melatarbelakangi v2.3.x
 
@@ -84,13 +96,18 @@ Hanya kanal LV/HV 1 dan 2 yang dipakai. Jalur SDA dan SCL dicabangkan dari kanal
 
 ```
 KrabCare-PCB/
-├── v2.3.0/
+├── assets/
+│   ├── v2.3.0-front.png
+│   ├── v2.3.0-back.png
+│   ├── v2.3.1-front.png
+│   └── v2.3.1-back.png
+├── KrabCareMS v2.3.0/
 │   ├── KrabCareMS.kicad_pro
 │   ├── KrabCareMS.kicad_sch
 │   ├── KrabCareMS.kicad_pcb
 │   ├── fp-lib-table
 │   └── gerber/          (Gerber dan berkas drill)
-├── v2.3.1/              (struktur sama)
+├── KrabCareMS v2.3.1/   (struktur sama)
 ├── .gitignore
 └── README.md
 ```
