@@ -135,7 +135,7 @@ Tugas Akhir S1 Teknik Komputer, Fakultas Teknik Elektro, Universitas Telkom.
 
 Pembimbing: Dr. Purba Daru Kusuma, S.T., M.T. dan Faisal Candrasyah Hasibuan, S.T., M.T.
 
-Mitra: Supermarket Kepiting Surabaya.
+Mitra: Benua Seafood TKI 
 
 ## Lisensi
 
