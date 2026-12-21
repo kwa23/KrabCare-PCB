@@ -1,98 +1,98 @@
 # KrabCare PCB
 
-Desain PCB **node master** untuk **KrabCare**, sistem monitoring kualitas air pada budidaya kepiting bakau (*Scylla* spp.) sistem vertikal (apartemen) berbasis *Internet of Things*.
+**Master node** PCB design for **KrabCare**, an *Internet of Things*-based water quality monitoring system for vertical (apartment-style) mud crab (*Scylla* spp.) aquaculture.
 
-Repositori ini dibuat sebagai bagian dari Tugas Akhir S1 Teknik Komputer, Fakultas Teknik Elektro, Universitas Telkom: **"Pengembangan Sistem Monitoring Kualitas Air pada Budidaya Kepiting Sistem Vertikal"**. Sistem ditujukan bagi mitra, Supermarket Kepiting Surabaya.
+This repository was created as part of a Bachelor's Thesis in Computer Engineering, School of Electrical Engineering, Telkom University: **"Development of a Water Quality Monitoring System for Vertical Crab Aquaculture"** (*Pengembangan Sistem Monitoring Kualitas Air pada Budidaya Kepiting Sistem Vertikal*). This system is designed for our partner, Benua Seafood TKI.
 
-> Repositori ini hanya memuat desain **perangkat keras (PCB)**. Kode edge (Raspberry Pi), backend, dashboard web, dan aplikasi mobile berada di repositori terpisah: [mohamadfaisalbashir/krabcare](https://github.com/mohamadfaisalbashir/krabcare).
+> This repository contains **hardware (PCB) designs only**. The edge code (Raspberry Pi), backend, web dashboard, and mobile application are located in a separate repository: [mohamadfaisalbashir/krabcare](https://github.com/mohamadfaisalbashir/krabcare).
 
 ---
 
-## Latar belakang singkat
+## Brief Background
 
-Kepiting bakau sangat sensitif terhadap perubahan kualitas air. Fluktuasi pH, suhu, dan salinitas yang tidak terpantau menjadi salah satu penyebab tingginya angka kematian selama masa pemeliharaan. Pemantauan manual tidak mampu mendeteksi perubahan mendadak, apalagi pada budidaya komersial yang memiliki banyak kolam.
+Mud crabs are highly sensitive to changes in water quality. Unmonitored fluctuations in pH, temperature, and salinity are among the leading causes of high mortality rates during the grow-out period. Manual monitoring cannot detect sudden shifts, especially in commercial farms with numerous tanks.
 
-KrabCare memantau tiga parameter secara otomatis dan periodik, lalu mengolahnya di sisi *edge* menjadi status kualitas air (Aman, Waspada, Bahaya) dan prediksi jangka pendek. Hasilnya dapat dipantau pembudidaya melalui dashboard web dan aplikasi mobile, termasuk *push notification*.
+KrabCare monitors these three parameters automatically and periodically, processing them on the *edge* to determine water quality status (Safe, Warning, Danger) and generate short-term predictions. Farmers can monitor the results through a web dashboard and mobile app, complete with *push notifications*.
 
-## Fungsi PCB ini
+## Function of This PCB
 
-PCB ini adalah papan induk untuk **node master/slave**, yaitu ESP32 yang:
+This PCB serves as the motherboard for the **master/slave node**, an ESP32 that:
 
-1. membaca sensor di kolamnya sendiri (suhu, pH, salinitas),
-2. menampilkan hasil pembacaan pada LCD 20x4,
-3. mengirim data ke Raspberry Pi 5 melalui UART dalam format satu baris JSON per paket (pada node master saja).
+1. reads sensors in its own tank (temperature, pH, salinity),
+2. displays the readings on a 20x4 LCD,
+3. sends data to a Raspberry Pi 5 via UART as a single-line JSON string per packet (master node only).
 
-Raspberry Pi 5 kemudian menjalankan klasifikasi *fuzzy* Mamdani, prediksi *Weighted Linear Regression* (15, 30, dan 60 menit), serta estimasi fraksi amonia (NH3), lalu meneruskan hasilnya ke *cloud* melalui jaringan seluler.
+The Raspberry Pi 5 then runs Mamdani *fuzzy* classification, *Weighted Linear Regression* (WLR) predictions (15, 30, and 60 minutes), and ammonia (NH3) fraction estimation, forwarding the results to the *cloud* via cellular network.
 
-PCB menyatukan seluruh sambungan sehingga ESP32 dan modul-modul pendukung dapat dilepas dan dipasang tanpa membongkar kabel, dan pemeriksaan kerusakan menjadi lebih mudah.
+The PCB consolidates all connections so that the ESP32 and supporting modules can be detached and reattached without rewiring, making troubleshooting much easier.
 
 ```
-Sensor (pH, suhu, salinitas)
+Sensors (pH, temperature, salinity)
         |
-   [ PCB node master: ESP32 + ADS1115 ]  -- LCD 20x4
+   [ Master node PCB: ESP32 + ADS1115 ]  -- LCD 20x4
         |  UART 115200 8N1
    Raspberry Pi 5  (fuzzy, WLR, NH3)
         |  GSM (SIM7600G)
-     Backend  ->  Dashboard web / Aplikasi mobile
+     Backend  ->  Web Dashboard / Mobile App
 ```
 
-Node *slave* (kolam lain) menggunakan papan terpisah berupa PCB bolong dan mengirim data ke node master melalui ESP-NOW. Papan tersebut tidak termasuk dalam repositori ini.
+*Slave* nodes (other tanks) use a separate perfboard setup and transmit data to the master node via ESP-NOW. That board is not included in this repository.
 
-## Komponen pada PCB
+## On-Board Components
 
-| Komponen | Peran |
+| Component | Role |
 |---|---|
-| ESP32 DevKitC V4 (32D) | Mikrokontroler node master |
-| ADS1115 (ADC 16-bit, I2C) | Membaca sinyal analog sensor pH (A0) dan salinitas/EC (A1) |
-| Level shifter dua arah BSS138 | Penghubung logika I2C 3,3 V (ESP32) dan 5 V (ADS1115, LCD) |
-| Modul buck MP1584 (keluaran tetap 5 V) | Menurunkan 12 V dari adaptor menjadi 5 V untuk seluruh papan |
-| Barrel jack 12 V DC | Masukan daya (adaptor 12 V 2 A) |
-| Header DS18B20 + resistor *pull-up* 4,7 kΩ | Sensor suhu, data pada GPIO33 |
-| Header LCD I2C 4 pin | LCD 20x4 dengan *backpack* I2C |
-| Terminal blok 3 pin (UART) | TX2 (GPIO17), RX2 (GPIO16), dan GND menuju Raspberry Pi 5 |
-| 4 lubang baut M3 | Pemasangan papan pada dudukan casing |
+| ESP32 DevKitC V4 (32D) | Master node microcontroller |
+| ADS1115 (16-bit ADC, I2C) | Reads analog signals from the pH (A0) and salinity/EC (A1) sensors |
+| BSS138 bidirectional level shifter | Bridges 3.3 V (ESP32) and 5 V (ADS1115, LCD) I2C logic levels |
+| MP1584 buck module (fixed 5 V output) | Steps down 12 V from the adapter to 5 V for the entire board |
+| 12 V DC barrel jack | Power input (12 V 2 A adapter) |
+| DS18B20 header + 4.7 kΩ *pull-up* resistor | Temperature sensor, data line on GPIO33 |
+| 4-pin I2C LCD header | 20x4 LCD with an I2C *backpack* |
+| 3-pin terminal block (UART) | TX2 (GPIO17), RX2 (GPIO16), and GND to the Raspberry Pi 5 |
+| 4 M3 mounting holes | Securing the board to the enclosure standoffs |
 
-Sensor yang dipakai pada node master:
+Sensors used on the master node:
 
 - **pH**: DFRobot Gravity Analog pH Meter Pro V2 (SEN0169-V2)
-- **Suhu**: DS18B20 *waterproof*
-- **Salinitas**: DFRobot Gravity Analog Electrical Conductivity Sensor K=10 (DFR0300-H)
+- **Temperature**: *Waterproof* DS18B20
+- **Salinity**: DFRobot Gravity Analog Electrical Conductivity Sensor K=10 (DFR0300-H)
 
-Ukuran papan sekitar 96,8 x 89,2 mm.
+Board dimensions are approximately 96.8 x 89.2 mm.
 
-## Versi dan Tampilan PCB
+## Versions and PCB Views
 
-| Versi | Status | Catatan |
+| Version | Status | Notes |
 |---|---|---|
-| [v2.3.0](KrabCareMS%20v2.3.0) | Tidak dirakit | Desain ulang setelah masalah pada jalur I2C dan pembacaan pH |
-| [v2.3.1](KrabCareMS%20v2.3.1) | **Dirakit dan terverifikasi** | Jalur I2C ADS1115 dan LCD dicabangkan dari satu pasang kanal level shifter (LV/HV 1 dan 2) |
+| [v2.3.0](KrabCareMS%20v2.3.0) | Not assembled | Redesign following I2C bus and pH reading issues |
+| [v2.3.1](KrabCareMS%20v2.3.1) | **Assembled and verified** | ADS1115 and LCD I2C lines branched from a single pair of level shifter channels (LV/HV 1 and 2) |
 
-### v2.3.1 (Dirakit dan terverifikasi)
+### v2.3.1 (Assembled and verified)
 
-| Tampak Depan | Tampak Belakang |
+| Front View | Back View |
 | :---: | :---: |
-| ![KrabCareMS v2.3.1 Depan](assets/v2.3.1-front.png) | ![KrabCareMS v2.3.1 Belakang](assets/v2.3.1-back.png) |
+| ![KrabCareMS v2.3.1 Front](assets/v2.3.1-front.png) | ![KrabCareMS v2.3.1 Back](assets/v2.3.1-back.png) |
 
-### v2.3.0 (Tidak dirakit)
+### v2.3.0 (Not assembled)
 
-| Tampak Depan | Tampak Belakang |
+| Front View | Back View |
 | :---: | :---: |
-| ![KrabCareMS v2.3.0 Depan](assets/v2.3.0-front.png) | ![KrabCareMS v2.3.0 Belakang](assets/v2.3.0-back.png) |
+| ![KrabCareMS v2.3.0 Front](assets/v2.3.0-front.png) | ![KrabCareMS v2.3.0 Back](assets/v2.3.0-back.png) |
 
-### Masalah yang melatarbelakangi v2.3.x
+### Issues Behind v2.3.x
 
-Pada versi sebelumnya (v2.2.x), jalur I2C menuju LCD dikeluarkan melalui kanal HV3 (SDA) dan HV4 (SCL) modul BSS138, terpisah dari jalur I2C sensor. Dua masalah muncul:
+In the previous version (v2.2.x), the I2C lines to the LCD were routed through channels HV3 (SDA) and HV4 (SCL) of the BSS138 module, separate from the sensor I2C bus. Two issues emerged:
 
-- jalur I2C ke LCD tidak berfungsi dengan baik,
-- pembacaan pH sangat tidak stabil (air minum terbaca sekitar pH 12).
+- the I2C connection to the LCD did not work properly,
+- pH readings were highly unstable (drinking water read around pH 12).
 
-### Perbaikan pada v2.3.1
+### Fixes in v2.3.1
 
-Hanya kanal LV/HV 1 dan 2 yang dipakai. Jalur SDA dan SCL dicabangkan dari kanal tersebut sekaligus ke ADS1115 (sensor) dan ke LCD. Setelah perakitan, jalur I2C berfungsi dan pembacaan pH kembali normal.
+Only channels LV/HV 1 and 2 are used. The SDA and SCL lines are branched from those channels directly to both the ADS1115 (sensors) and the LCD. After assembly, the I2C bus functioned properly and pH readings returned to normal.
 
-<!-- TODO: tuliskan perbedaan konkret v2.3.0 terhadap v2.3.1 (misalnya cara pencabangan atau penataan jalur) -->
+<!-- TODO: describe the concrete differences between v2.3.0 and v2.3.1 (e.g., branching method or trace routing) -->
 
-## Struktur repositori
+## Repository Structure
 
 ```
 KrabCare-PCB/
@@ -106,37 +106,37 @@ KrabCare-PCB/
 │   ├── KrabCareMS.kicad_sch
 │   ├── KrabCareMS.kicad_pcb
 │   ├── fp-lib-table
-│   └── gerber/          (Gerber dan berkas drill)
-├── KrabCareMS v2.3.1/   (struktur sama)
+│   └── gerber/          (Gerber and drill files)
+├── KrabCareMS v2.3.1/   (same structure)
 ├── .gitignore
 └── README.md
 ```
 
-## Membuka dan memproduksi
+## Opening and Manufacturing
 
-- Dibuat dengan **KiCad 10.0**. Versi KiCad yang lebih lama mungkin tidak dapat membuka berkas ini.
-- Footprint kustom (modul MP1584 dan ESP32 DevKitC) dirujuk melalui `fp-lib-table`. Pastikan library kustom tersedia pada path yang tertera.
-- Untuk pembuatan papan, gunakan berkas pada folder `gerber/` pada versi yang diinginkan. Ekspor ulang dari berkas `.kicad_pcb` apabila desain diubah.
+- Created with **KiCad 10.0**. Older versions of KiCad may not be able to open these files.
+- Custom footprints (MP1584 module and ESP32 DevKitC) are referenced via `fp-lib-table`. Make sure the custom libraries are available at the specified paths.
+- For fabrication, use the files inside the `gerber/` folder of your desired version. Re-export them from the `.kicad_pcb` file if you modify the design.
 
-## Catatan pengoperasian
+## Operating Notes
 
-- Keluaran MP1584 harus **5 V** sebelum ESP32, ADS1115, LCD, dan sensor disambungkan. Ukur dengan multimeter.
-- Jalur UART menuju Raspberry Pi 5: TX disilang ke RX, GND wajib disatukan, parameter 115200 baud 8N1.
-- Sensor pH dan salinitas perlu dikalibrasi sebelum dipakai (pH tiga titik: 4,01; 6,86; 9,18; salinitas satu titik: 12,88 mS/cm). Konstanta hasil kalibrasi disalin ke *firmware*.
-- Casing yang dipakai berperingkat IP66, lebih rendah dari target IP67 pada rancangan awal.
+- Verify that the MP1584 output is **5 V** using a multimeter before connecting the ESP32, ADS1115, LCD, and sensors.
+- UART connection to the Raspberry Pi 5: cross TX to RX, share a common GND, and set parameters to 115200 baud 8N1.
+- The pH and salinity sensors must be calibrated before use (three-point pH: 4.01, 6.86, 9.18; single-point salinity: 12.88 mS/cm). Copy the resulting calibration constants into the *firmware*.
+- The enclosure used is rated IP66, which is lower than the IP67 target in the initial design.
 
-## Tim
+## Team
 
-Tugas Akhir S1 Teknik Komputer, Fakultas Teknik Elektro, Universitas Telkom.
+Bachelor's Thesis in Computer Engineering, School of Electrical Engineering, Telkom University.
 
 - Nathanael Liongky Pratama
 - Mohamad Faisal Bashir
 - Prasta Arya Seta
 
-Pembimbing: Dr. Purba Daru Kusuma, S.T., M.T. dan Faisal Candrasyah Hasibuan, S.T., M.T.
+Supervisors: Dr. Purba Daru Kusuma, S.T., M.T. and Faisal Candrasyah Hasibuan, S.T., M.T.
 
-Mitra: Benua Seafood TKI 
+Partner: Benua Seafood TKI
 
-## Lisensi
+## License
 
-<!-- Pilih lisensi, misalnya CERN-OHL-P-2.0 untuk perangkat keras terbuka, atau tulis "Hak cipta dilindungi" jika tidak dibuka untuk umum. -->
+All rights reserved
