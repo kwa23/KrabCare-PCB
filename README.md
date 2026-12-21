@@ -127,7 +127,7 @@ KrabCare-PCB/
 
 ## Team
 
-Bachelor's Thesis in Computer Engineering, School of Electrical Engineering, Telkom University.
+Capstone Design Final Project in Computer Engineering, School of Electrical Engineering, Telkom University.
 
 - Nathanael Liongky Pratama
 - Mohamad Faisal Bashir
